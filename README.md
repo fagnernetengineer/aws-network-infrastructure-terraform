@@ -9,6 +9,9 @@
 ![Terraform](https://img.shields.io/badge/Terraform-IaC-844FBA?logo=terraform)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
+![Jenkins](https://img.shields.io/badge/Jenkins-Planned-D24939?logo=jenkins)
+![Docker](https://img.shields.io/badge/Docker-Planned-2496ED?logo=docker)
+
 A modular Terraform project that provisions a foundational AWS network across
 two Availability Zones. It is designed as a reproducible engineering lab and
 as a demonstration of Infrastructure as Code practices.
@@ -138,6 +141,117 @@ dependency and reduce cross-AZ traffic.
 The diagram represents the intended infrastructure design.
 AWS deployment and connectivity testing are pending.
 ## Repository layout
+
+## CI/CD Pipeline Architecture
+
+The following diagram represents the target enterprise CI/CD
+architecture for managing infrastructure changes using GitHub,
+Jenkins, Terraform, and automated security validation.
+
+**Implementation Status:** Planned / In Progress.
+
+```mermaid
+flowchart TD
+    A["Cloud Network Engineer<br/>VS Code + Terraform"]
+    B["Git - Feature Branch"]
+    C["GitHub Pull Request"]
+
+    A --> B
+    B -->|Commit and Push| C
+
+    subgraph CI["Jenkins - Continuous Integration"]
+        D["Checkout Source Code"]
+        E["Terraform Format"]
+        F["Terraform Init and Validate"]
+        G["Terraform Mock Tests"]
+        H["Checkov Security Scan"]
+
+        D --> E --> F --> G --> H
+    end
+
+    C --> D
+    H --> I{"Pipeline Passed?"}
+
+    I -->|No| A
+    I -->|Yes| J{"Peer Review"}
+
+    J -->|Request Changes| A
+    J -->|Approved| K["Merge to Main"]
+
+    subgraph CD["Jenkins - Continuous Delivery"]
+        L["Deployment Plan"]
+        M{"Manager Approval"}
+        N["Simulated Deployment"]
+
+        L --> M
+        M -->|Approved| N
+    end
+
+    K --> L
+    M -->|Rejected| O["Deployment Aborted"]
+
+    N -.-> P["AWS Infrastructure - Future"]
+    P -.-> Q["Local Terraform State"]
+
+    style CI fill:#fff7ed,stroke:#D24939,color:#232f3e
+    style CD fill:#eff6ff,stroke:#2563eb,color:#232f3e
+    style A fill:#dbeafe,stroke:#2563eb,color:#232f3e
+    style K fill:#dcfce7,stroke:#16a34a,color:#232f3e
+    style P fill:#ffedd5,stroke:#FF9900,color:#232f3e
+    style J fill:#fef3c7,stroke:#d97706,color:#232f3e
+    style M fill:#fef3c7,stroke:#d97706,color:#232f3e
+    style O fill:#fee2e2,stroke:#dc2626,color:#232f3e
+```
+
+### CI/CD Technology Stack
+
+| Technology | Purpose | Status |
+|---|---|---|
+| Git | Version control | Implemented |
+| GitHub | Source code repository | Implemented |
+| GitHub Actions | Automated Terraform validation | Implemented |
+| Terraform | Infrastructure as Code | Implemented |
+| Docker | Local container runtime | Planned |
+| Jenkins | CI/CD orchestration | Planned |
+| Terraform Mock Tests | Automated infrastructure testing | Planned |
+| Checkov | Infrastructure security scanning | Planned |
+| AWS | Cloud infrastructure deployment | Planned |
+
+### Change Management Workflow
+
+1. Create a feature branch.
+2. Implement infrastructure changes.
+3. Commit and push changes to GitHub.
+4. Open a Pull Request.
+5. Execute automated Jenkins CI validation.
+6. Perform technical peer review.
+7. Approve and merge changes into the main branch.
+8. Generate and review the deployment plan.
+9. Request manual deployment approval.
+10. Execute the simulated deployment.
+
+### Security and Governance
+
+- Separation of development and approval responsibilities.
+- Pull Request-based infrastructure changes.
+- Automated code and security validation.
+- Manual approval before deployment.
+- Infrastructure change traceability.
+- Protected Terraform State files.
+- Future migration to Amazon S3 Remote State.
+
+### Lab Environment
+
+Jenkins will run locally using Docker.
+Terraform State will initially remain local.
+
+The initial pipeline will use mocked infrastructure tests
+and simulated deployment stages without AWS credentials
+or cloud infrastructure costs.
+
+Real Terraform Plan and Apply operations against AWS
+will be introduced in a future implementation phase.
+
 
 ```text
 .github/workflows/       # CI validation
