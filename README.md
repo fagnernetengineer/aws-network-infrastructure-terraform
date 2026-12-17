@@ -26,6 +26,117 @@ as a demonstration of Infrastructure as Code practices.
 
 See [architecture/network-design.md](architecture/network-design.md).
 
+```mermaid
+flowchart TB
+    INTERNET((Internet))
+
+    subgraph AWS["AWS Cloud - us-east-1"]
+
+        subgraph VPC["Amazon VPC - 10.10.0.0/16"]
+
+            IGW["Internet Gateway"]
+
+            subgraph AZ1["Availability Zone - us-east-1a"]
+                subgraph PUB1["Public Subnet - 10.10.1.0/24"]
+                    NAT["NAT Gateway + Elastic IP"]
+                end
+
+                subgraph PRIV1["Private Subnet - 10.10.11.0/24"]
+                    RT1["Private Route Table 01"]
+                end
+            end
+
+            subgraph AZ2["Availability Zone - us-east-1b"]
+                subgraph PUB2["Public Subnet - 10.10.2.0/24"]
+                    PUBLIC2["Public Network"]
+                end
+
+                subgraph PRIV2["Private Subnet - 10.10.12.0/24"]
+                    RT2["Private Route Table 02"]
+                end
+            end
+
+            PUBRT["Shared Public Route Table"]
+            S3EP["S3 Gateway Endpoint"]
+            SG["Baseline Security Group"]
+            FLOW["VPC Flow Logs"]
+
+        end
+
+        CW["Amazon CloudWatch Logs"]
+        S3["Amazon S3"]
+        IAM["IAM Role and Policy"]
+
+    end
+
+    INTERNET --- IGW
+    PUBRT -->|Default Route| IGW
+    NAT --> PUBRT
+    PUBLIC2 --> PUBRT
+
+    RT1 -->|Default Route| NAT
+    RT2 -->|Default Route| NAT
+
+    RT1 --> S3EP
+    RT2 --> S3EP
+    PUBRT --> S3EP
+    S3EP --> S3
+
+    FLOW --> CW
+    IAM -.-> FLOW
+
+    style AWS fill:#fff7ed,stroke:#ff9900,color:#232f3e
+    style VPC fill:#f5f3ff,stroke:#844fba,color:#232f3e
+    style AZ1 fill:#ffffff,stroke:#64748b,color:#232f3e
+    style AZ2 fill:#ffffff,stroke:#64748b,color:#232f3e
+    style PUB1 fill:#dcfce7,stroke:#16a34a,color:#166534
+    style PUB2 fill:#dcfce7,stroke:#16a34a,color:#166534
+    style PRIV1 fill:#dbeafe,stroke:#2563eb,color:#1e40af
+    style PRIV2 fill:#dbeafe,stroke:#2563eb,color:#1e40af
+    style NAT fill:#ff9900,stroke:#d97706,color:#232f3e
+    style IGW fill:#844fba,stroke:#844fba,color:#ffffff
+    style S3EP fill:#dcfce7,stroke:#16a34a,color:#166534
+    style CW fill:#fce7f3,stroke:#db2777,color:#831843
+```
+### Network Addressing Plan
+
+| Resource | CIDR Block | Availability Zone |
+|---|---|---|
+| Amazon VPC | 10.10.0.0/16 | Regional |
+| Public Subnet 01 | 10.10.1.0/24 | us-east-1a |
+| Public Subnet 02 | 10.10.2.0/24 | us-east-1b |
+| Private Subnet 01 | 10.10.11.0/24 | us-east-1a |
+| Private Subnet 02 | 10.10.12.0/24 | us-east-1b |
+
+### Routing Strategy
+
+| Route Table | Destination | Target |
+|---|---|---|
+| Public | 0.0.0.0/0 | Internet Gateway |
+| Private AZ-1 | 0.0.0.0/0 | NAT Gateway |
+| Private AZ-2 | 0.0.0.0/0 | NAT Gateway |
+| Public and Private | S3 Prefix List | S3 Gateway Endpoint |
+| All | 10.10.0.0/16 | Local |
+
+### Architecture Design Decisions
+
+- Multi-AZ subnet architecture.
+- Centralized outbound internet connectivity.
+- Reusable Terraform networking module.
+- Private access to Amazon S3 through a Gateway Endpoint.
+- Network observability through VPC Flow Logs.
+- Baseline security group with no inbound access.
+- Automated Terraform validation through GitHub Actions.
+
+### High Availability Considerations
+
+This lab uses a single NAT Gateway to reduce operational costs.
+A production-grade architecture should evaluate deploying one
+NAT Gateway per Availability Zone to eliminate the single-AZ
+dependency and reduce cross-AZ traffic.
+
+The diagram represents the intended infrastructure design.
+AWS deployment and connectivity testing are pending.
 ## Repository layout
 
 ```text
