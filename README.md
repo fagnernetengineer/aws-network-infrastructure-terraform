@@ -3,6 +3,12 @@
 **Author:** Fagner Rodrigues Souto  
 **Focus:** Cloud Networking | Infrastructure as Code | AWS | Terraform
 
+[![Terraform Validation](https://github.com/fagnernetengineer/aws-network-infrastructure-terraform/actions/workflows/terraform-validation.yml/badge.svg)](https://github.com/fagnernetengineer/aws-network-infrastructure-terraform/actions/workflows/terraform-validation.yml)
+
+![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900?logo=amazonwebservices)
+![Terraform](https://img.shields.io/badge/Terraform-IaC-844FBA?logo=terraform)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 A modular Terraform project that provisions a foundational AWS network across
 two Availability Zones. It is designed as a reproducible engineering lab and
 as a demonstration of Infrastructure as Code practices.
